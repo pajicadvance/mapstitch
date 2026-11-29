@@ -20,6 +20,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.world.item.crafting.display.RecipeDisplay;
 //?} else {
 /*import net.minecraft.core.HolderLookup;
 import net.minecraft.world.item.DyeItem;
@@ -33,8 +34,32 @@ public class AtlasPinBulkDyeRecipe extends CustomRecipe {
     public static final MapCodec<AtlasPinBulkDyeRecipe> MAP_CODEC = MapCodec.unit(INSTANCE);
     public static final StreamCodec<RegistryFriendlyByteBuf, AtlasPinBulkDyeRecipe> STREAM_CODEC = StreamCodec.unit(INSTANCE);
 
+    private final List<ItemStack> exampleInputs;
+    private final ItemStack exampleOutput;
+
     private AtlasPinBulkDyeRecipe() {
+        this(List.of(), ItemStack.EMPTY);
+    }
+
+    private AtlasPinBulkDyeRecipe(List<ItemStack> exampleInputs, ItemStack exampleOutput) {
         super();
+        this.exampleInputs = exampleInputs.stream().map(ItemStack::copy).toList();
+        this.exampleOutput = exampleOutput.copy();
+    }
+
+    public static @Nullable AtlasPinBulkDyeRecipe example(List<ItemStack> inputs, Level level) {
+        ItemStack output = RecipeExamples.craft(INSTANCE, inputs, level);
+        return output == null ? null : new AtlasPinBulkDyeRecipe(inputs, output);
+    }
+
+    @Override
+    public @NotNull List<RecipeDisplay> display() {
+        return exampleOutput.isEmpty() ? super.display() : RecipeExamples.display(exampleInputs, exampleOutput);
+    }
+
+    @Override
+    public boolean isSpecial() {
+        return exampleOutput.isEmpty();
     }
     //?} else {
     /*public AtlasPinBulkDyeRecipe(CraftingBookCategory category) {

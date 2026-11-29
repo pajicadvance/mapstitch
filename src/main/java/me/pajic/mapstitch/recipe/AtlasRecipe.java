@@ -34,7 +34,7 @@ import net.minecraft.world.item.crafting.CraftingBookCategory;
 public class AtlasRecipe extends CustomRecipe {
 
     //? >=26.1 {
-	private static final AtlasRecipe INSTANCE = new AtlasRecipe();
+	public static final AtlasRecipe INSTANCE = new AtlasRecipe();
 	public static final MapCodec<AtlasRecipe> MAP_CODEC = MapCodec.unit(INSTANCE);
 	public static final StreamCodec<RegistryFriendlyByteBuf, AtlasRecipe> STREAM_CODEC = StreamCodec.unit(INSTANCE);
     //?} else {
@@ -43,11 +43,11 @@ public class AtlasRecipe extends CustomRecipe {
     }
     *///?}
 
-	private ItemStack map = ItemStack.EMPTY;
-	private int scale = -1;
+	private static final ThreadLocal<Integer> MAP_SCALE = ThreadLocal.withInitial(() -> -1);
 
 	@Override
 	public boolean matches(@NotNull CraftingInput input, @NotNull Level level) {
+		MAP_SCALE.set(-1);
 		if (input.size() == 2) {
 			boolean hasBook = false;
 			boolean hasMap = false;
@@ -60,9 +60,8 @@ public class AtlasRecipe extends CustomRecipe {
 					} else if (itemStack.is(Items.FILLED_MAP)) {
 						if (hasMap) return false;
 						hasMap = true;
-						map = itemStack.copy();
 						MapItemSavedData data = MapItem.getSavedData(itemStack, level);
-						if (data != null) scale = data.scale;
+						if (data != null) MAP_SCALE.set((int) data.scale);
 					}
 				}
 			}
@@ -71,10 +70,20 @@ public class AtlasRecipe extends CustomRecipe {
 		return false;
 	}
 
+	private static ItemStack findMap(CraftingInput input) {
+		for (int i = 0; i < input.size(); i++) {
+			ItemStack itemStack = input.getItem(i);
+			if (itemStack.is(Items.FILLED_MAP)) return itemStack;
+		}
+		return ItemStack.EMPTY;
+	}
+
 	@Override @NotNull
 	public ItemStack assemble(@NotNull CraftingInput input/*? <26.1 {*//*, @NotNull HolderLookup.Provider registries*//*?}*/) {
 		ItemStack itemStack = ItemStack.EMPTY;
-		if (scale != -1) {
+		ItemStack map = findMap(input).copyWithCount(1);
+		int scale = MAP_SCALE.get();
+		if (scale != -1 && !map.isEmpty()) {
 			itemStack = new ItemStack(ModItems.ATLAS);
 			itemStack.set(ModDataComponents.ATLAS_SCALE, scale);
 			itemStack.set(ModDataComponents.ATLAS_FULLNESS, 1);
@@ -113,7 +122,11 @@ public class AtlasRecipe extends CustomRecipe {
 
 	@Override
 	public boolean isSpecial() {
+		//? >=26.1 {
 		return false;
+		//?} else {
+		/*return true;
+		*///?}
 	}
 
 	@Override @NotNull

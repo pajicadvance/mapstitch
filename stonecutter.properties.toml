@@ -2,7 +2,7 @@
 mod.id = "mapstitch"
 mod.name = "MapStitch"
 mod.group = "me.pajic"
-mod.version = "1.2.1"
+mod.version = "1.2.2"
 mod.description = "World map and minimap using vanilla maps"
 mod.authors = "pajic"
 mod.contributors = "Luth, MerryDreambound"
@@ -51,6 +51,8 @@ dev.runtime_optionals = ["curios", "emi"]
 
 
 ["1.21.1"]
+dep.jei.coords = "mezz.jei:jei-1.21.1-$loader-api:$version"
+optional.jei = "19.76.1.484"
 mod.mc_releases = ["1.21", "1.21.1"]
 loader.neo = "21.1.262"
 dep.trinkets.coords = "dev.emi:$id:$version"
@@ -73,6 +75,8 @@ optional.curios = "9.5.1+1.21.1"
 
 
 ["26.1.2"]
+dep.jei.coords = "mezz.jei:jei-26.1.2-$loader-api:$version"
+optional.jei = "29.54.0.123"
 mod.mc_releases = ["26.1", "26.1.1", "26.1.2"]
 loader.neo = "26.1.2.122"
 optional.sodium = "0.9.1+mc26.1.2"
@@ -94,6 +98,8 @@ optional.curios = "15.0.0+26.1.2"
 
 
 ["26.2"]
+dep.jei.coords = "mezz.jei:jei-26.2-$loader-api:$version"
+optional.jei = "30.48.0.244"
 mod.mc_releases = ["26.2"]
 loader.neo = "26.2.0.93"
 optional.sodium = "0.9.1+mc26.2"
@@ -115,6 +121,8 @@ optional.curios = "16.0.0+26.2"
 
 
 ["26.3"]
+dep.jei.coords = "mezz.jei:jei-26.3-$loader-api:$version"
+optional.jei = "31.24.0.132"
 mod.mc_releases = ["26.3"]
 loader.neo = "26.3.0.88"
 optional.sodium = "0.9.2+mc26.3"
