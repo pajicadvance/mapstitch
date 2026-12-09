@@ -66,7 +66,7 @@ public class MinimapOverlay {
 	public static void render(GuiGraphicsExtractor graphics) {
 		if (
 				toggle && MC.player != null && MC.level != null && !MC.gui.hud.isHidden() && ModClientUtil.hasCompass(MC, "minimap")
-				&& !MC.gui.hud.getDebugOverlay().showDebugScreen() && !(MC.gui.screen() instanceof WorldMapScreen)
+				&& !(MapStitchClient.CONFIG.minimap.hideWithDebugScreen.get() && MC.gui.hud.getDebugOverlay().showDebugScreen()) && !(MC.gui.screen() instanceof WorldMapScreen)
 		) {
 			ItemStack atlas = ModClientUtil.getFirstItem(MC, ModItems.ATLAS);
 			if (!atlas.isEmpty()) {
@@ -321,8 +321,8 @@ public class MinimapOverlay {
         }
 
         double px = PlayerMarkers.lerpX(MC.player, pt), pz = PlayerMarkers.lerpZ(MC.player, pt);
-        float x = Mth.clamp(view.x(px, pz), 2, 126);
-        float z = Mth.clamp(view.z(px, pz), 2, 126);
+        float x = ModUtil.clamp(view.x(px, pz), 2, 126);
+        float z = ModUtil.clamp(view.z(px, pz), 2, 126);
         PlayerMarkers.draw(graphics, x, z, view.yaw(PlayerMarkers.lerpYaw(MC.player, pt)), PlayerMarkers.color(MC.player));
 
         if (!labels.isEmpty()) {
@@ -336,7 +336,7 @@ public class MinimapOverlay {
 
     private static void renderName(GuiGraphicsExtractor graphics, NameLabel label) {
         int w = MC.font.width(label.name());
-        int x = Mth.clamp(Math.round(label.x()) - w / 2, 0, Math.max(0, 128 - w));
+        int x = ModUtil.clamp(Math.round(label.x()) - w / 2, 0, Math.max(0, 128 - w));
         int y = Math.round(label.z()) - 15;
         if (y < 0) y = Math.round(label.z()) + 6;
         MultiVersionUtil.INSTANCE.pushPose(graphics);

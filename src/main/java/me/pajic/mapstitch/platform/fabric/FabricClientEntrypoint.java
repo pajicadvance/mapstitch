@@ -72,7 +72,11 @@ public class FabricClientEntrypoint implements ClientModInitializer {
         HudElementRegistry.attachElementBefore(
                 VanillaHudElements.MOB_EFFECTS,
                 MapStitch.id("minimap"),
-                (context, dt) -> MinimapOverlay.render(context)
+                //? >26.3 {
+                context -> MinimapOverlay.render(context)
+                //?} else {
+                /*(context, dt) -> MinimapOverlay.render(context)
+                *///?}
         );
         //?} else {
         /*ColorProviderRegistry.ITEM.register(

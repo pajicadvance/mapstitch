@@ -24,7 +24,6 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.util.Mth;
 import net.minecraft.util.StringUtil;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -112,8 +111,8 @@ public class ServerNetworkEvents {
         if (pay && !PinUtil.consumePin(serverPlayer, color)) return;
         PinStorage.add(serverPlayer, new Pin(
                 UUID.randomUUID(), name, color, payload.dimension(),
-                Mth.clamp(payload.x(), -30_000_000, 30_000_000),
-                Mth.clamp(payload.z(), -30_000_000, 30_000_000),
+                ModUtil.clamp(payload.x(), -30_000_000, 30_000_000),
+                ModUtil.clamp(payload.z(), -30_000_000, 30_000_000),
                 pay ? color : Pin.UNPAID
         ));
         PinStorage.sync(serverPlayer);

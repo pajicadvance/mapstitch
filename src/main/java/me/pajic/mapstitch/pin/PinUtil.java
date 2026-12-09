@@ -4,6 +4,7 @@ import me.pajic.mapstitch.MapStitch;
 import me.pajic.mapstitch.extension.BundleContentsMutableExtension;
 import me.pajic.mapstitch.item.ModItems;
 import me.pajic.mapstitch.util.ModUtil;
+import me.pajic.mapstitch.platform.MultiVersionUtil;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.entity.player.Inventory;
@@ -196,7 +197,7 @@ public class PinUtil {
             count++;
         }
         for (DyeColor dye : dyes) {
-            int c = dye.getTextureDiffuseColor();
+            int c = MultiVersionUtil.INSTANCE.dyeColor(dye);
             int cr = c >> 16 & 0xFF, cg = c >> 8 & 0xFF, cb = c & 0xFF;
             r += cr; g += cg; b += cb;
             maxSum += Math.max(cr, Math.max(cg, cb));

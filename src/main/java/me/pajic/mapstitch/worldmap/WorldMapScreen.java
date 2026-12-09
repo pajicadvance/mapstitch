@@ -17,6 +17,7 @@ import me.pajic.mapstitch.platform.MultiVersionUtil;
 import me.pajic.mapstitch.util.ModClientUtil;
 import me.pajic.mapstitch.util.PinMarkers;
 import me.pajic.mapstitch.util.PlayerMarkers;
+import me.pajic.mapstitch.util.ModUtil;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -112,14 +113,14 @@ public class WorldMapScreen extends Screen {
 
     private final Button zoomIn = Button.builder(
             Component.translatable("mapstitch.gui.worldmap.button.zoom_in"),
-            b -> zoomLevel = Mth.clamp(zoomLevel + 1, -2, 1)
+            b -> zoomLevel = ModUtil.clamp(zoomLevel + 1, -2, 1)
     ).size(16, 16).tooltip(
             Tooltip.create(Component.translatable("mapstitch.gui.worldmap.button.zoom_in.tooltip"))
     ).build();
 
     private final Button zoomOut = Button.builder(
             Component.translatable("mapstitch.gui.worldmap.button.zoom_out"),
-            b -> zoomLevel = Mth.clamp(zoomLevel - 1, -2, 1)
+            b -> zoomLevel = ModUtil.clamp(zoomLevel - 1, -2, 1)
     ).size(16, 16).tooltip(
             Tooltip.create(Component.translatable("mapstitch.gui.worldmap.button.zoom_out.tooltip"))
     ).build();
@@ -255,8 +256,16 @@ public class WorldMapScreen extends Screen {
 
 	@SuppressWarnings("DataFlowIssue")
 	@Override
-    //~ if <26.1 'extractRenderState' -> 'render'
+    //? >26.3 {
+    public void extractRenderState(@NotNull GuiGraphicsExtractor graphics) {
+        extractMapScreen(graphics, graphics.mouseX(), graphics.mouseY(), graphics.partialTicks());
+    }
+
+    private void extractMapScreen(@NotNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    //?} else {
+    /*//~ if <26.1 'extractRenderState' -> 'render'
 	public void extractRenderState(@NotNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    *///?}
         if (updateTimer <= 0) {
             //? <26.1 {
             /*renderBackground(graphics, mouseX, mouseY, a);
@@ -287,17 +296,24 @@ public class WorldMapScreen extends Screen {
             /*for (Renderable renderable : ((ScreenAccessor) this).mapstitch$getRenderables()) {
                 renderable.render(graphics, mouseX, mouseY, a);
             }
-            *///?} else {
-            super.extractRenderState(graphics, mouseX, mouseY, a);
-            //?}
+            *///?} elif >26.3 {
+            if (renderingAsBackground) graphics.extractWithoutMouse(() -> super.extractRenderState(graphics));
+            else super.extractRenderState(graphics);
+            //?} else {
+            /*super.extractRenderState(graphics, mouseX, mouseY, a);
+            *///?}
         }
         else updateTimer -= a;
 	}
 
     public void extractAsBackground(GuiGraphicsExtractor graphics, float a) {
         renderingAsBackground = true;
-        //~ if <26.1 'extractRenderState' -> 'render'
+        //? >26.3 {
+        extractMapScreen(graphics, -10000, -10000, a);
+        //?} else {
+        /*//~ if <26.1 'extractRenderState' -> 'render'
         extractRenderState(graphics, -10000, -10000, a);
+        *///?}
         renderingAsBackground = false;
     }
 
@@ -475,8 +491,8 @@ public class WorldMapScreen extends Screen {
             decorsWithId.decors().forEach(decor -> {
                 double absX = tileOriginX + (decor.x/*? <26.1 {*//*()*//*?}*/ / 2.0 + 64.0) * posScale;
                 double absY = tileOriginY + (decor.y/*? <26.1 {*//*()*//*?}*/ / 2.0 + 64.0) * posScale;
-                double clampedX = Mth.clamp(absX, leftInset + margin, screenW - margin);
-                double clampedY = Mth.clamp(absY, topInset + margin, screenH - margin);
+                double clampedX = ModUtil.clamp(absX, leftInset + margin, screenW - margin);
+                double clampedY = ModUtil.clamp(absY, topInset + margin, screenH - margin);
 
                 if (clampedX == absX && clampedY == absY) {
                     onScreen.add(decor);
@@ -550,7 +566,7 @@ public class WorldMapScreen extends Screen {
         }
         int w = lines.stream().mapToInt(font::width).max().orElse(0);
         int h = lines.size() * 10;
-        int x = Mth.clamp(sx - w / 2, 2, screenW - w - 2);
+        int x = ModUtil.clamp(sx - w / 2, 2, screenW - w - 2);
         int y = Math.max(2, sy - 13 - h);
         graphics.fill(x - 2, y - 2, x + w + 2, y + h, MultiVersionUtil.INSTANCE.color(
                 MultiVersionUtil.INSTANCE.as8BitChannel(MapStitchClient.CONFIG.worldMap.textBackgroundOpacity.get() / 100F),
@@ -592,8 +608,8 @@ public class WorldMapScreen extends Screen {
         //graphics.flush();
 
         for (AbstractClientPlayer other : PlayerMarkers.otherPlayers(MC)) {
-            float px = (float) Mth.clamp(worldToScreenX(PlayerMarkers.lerpX(other, pt)), leftInset + 4, screenW - 4);
-            float py = (float) Mth.clamp(worldToScreenZ(PlayerMarkers.lerpZ(other, pt)), topInset + 4, screenH - 4);
+            float px = (float) ModUtil.clamp(worldToScreenX(PlayerMarkers.lerpX(other, pt)), leftInset + 4, screenW - 4);
+            float py = (float) ModUtil.clamp(worldToScreenZ(PlayerMarkers.lerpZ(other, pt)), topInset + 4, screenH - 4);
             PlayerMarkers.draw(graphics, px, py, PlayerMarkers.lerpYaw(other, pt), PlayerMarkers.color(other));
             if (!renderingAsBackground) {
                 double dx = mouseX - px, dy = mouseY - py, distSq = dx * dx + dy * dy;
@@ -606,8 +622,8 @@ public class WorldMapScreen extends Screen {
             }
         }
 
-        float px = (float) Mth.clamp(worldToScreenX(posX), leftInset + 4, screenW - 4);
-        float py = (float) Mth.clamp(worldToScreenZ(posZ), topInset + 4, screenH - 4);
+        float px = (float) ModUtil.clamp(worldToScreenX(posX), leftInset + 4, screenW - 4);
+        float py = (float) ModUtil.clamp(worldToScreenZ(posZ), topInset + 4, screenH - 4);
         PlayerMarkers.draw(graphics, px, py, PlayerMarkers.lerpYaw(MC.player, pt), PlayerMarkers.color(MC.player));
         //? <26.1
         //graphics.flush();
@@ -622,7 +638,7 @@ public class WorldMapScreen extends Screen {
                         white(name), white(String.valueOf(Mth.floor(MC.player.distanceTo(hoveredPlayer))))
                 ).withColor(c) : white(name);
         int w = font.width(text);
-        int x = Mth.clamp((int) hoveredPlayerX - w / 2, 2, screenW - w - 2);
+        int x = ModUtil.clamp((int) hoveredPlayerX - w / 2, 2, screenW - w - 2);
         int y = Math.max(2, (int) hoveredPlayerY - 16);
         graphics.fill(x - 2, y - 2, x + w + 1, y + 9, MultiVersionUtil.INSTANCE.color(
                 MultiVersionUtil.INSTANCE.as8BitChannel(MapStitchClient.CONFIG.worldMap.textBackgroundOpacity.get() / 100F),
@@ -756,7 +772,7 @@ public class WorldMapScreen extends Screen {
 			if (labelled) {
 				String s = Integer.toString(worldX);
 				int tw = font.width(s);
-				int tx = Mth.clamp(px - tw / 2, 1, screenW - tw - 1);
+				int tx = ModUtil.clamp(px - tw / 2, 1, screenW - tw - 1);
 				textRenderCalls.add(() -> new TextRenderData(s, tx, 2));
 			}
 		}
@@ -768,7 +784,7 @@ public class WorldMapScreen extends Screen {
 			graphics.fill(0, pz, screenW, pz + 1, labelled ? 0x80ffffff : 0x40ffffff);
 			if (labelled) {
 				String s = Integer.toString(worldZ);
-				int ty = Mth.clamp(pz - font.lineHeight / 2, 1, screenH - font.lineHeight - 1);
+				int ty = ModUtil.clamp(pz - font.lineHeight / 2, 1, screenH - font.lineHeight - 1);
 				textRenderCalls.add(() -> new TextRenderData(s, 2, ty));
 			}
 		}
@@ -912,7 +928,7 @@ public class WorldMapScreen extends Screen {
 
 	@Override
 	public boolean mouseScrolled(double x, double y, double scrollX, double scrollY) {
-		zoomLevel = Mth.clamp(zoomLevel + (int) Math.signum(scrollY), -2, 1);
+		zoomLevel = ModUtil.clamp(zoomLevel + (int) Math.signum(scrollY), -2, 1);
 		return true;
 	}
 

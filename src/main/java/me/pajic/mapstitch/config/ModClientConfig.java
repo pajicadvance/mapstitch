@@ -33,6 +33,7 @@ public class ModClientConfig extends Config {
         public ValidatedEnum<MinimapBackground> background = new ValidatedEnum<>(MinimapBackground.CLEAR);
         public ValidatedInt backgroundOpacity = new ValidatedInt(50, 100, 0);
         public ValidatedBoolean preventEffectOverlap = new ValidatedBoolean();
+        public ValidatedBoolean hideWithDebugScreen = new ValidatedBoolean();
         public ValidatedInt xOffset = new ValidatedInt(0);
         public ValidatedInt yOffset = new ValidatedInt(0);
     }

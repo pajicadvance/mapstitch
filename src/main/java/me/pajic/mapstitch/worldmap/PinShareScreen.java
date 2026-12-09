@@ -6,6 +6,7 @@ import me.pajic.mapstitch.networking.payload.C2SSharePin;
 import me.pajic.mapstitch.pin.Pin;
 import me.pajic.mapstitch.pin.PinUtil;
 import me.pajic.mapstitch.platform.MultiLoaderUtil;
+import me.pajic.mapstitch.util.ModUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
@@ -14,7 +15,6 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
 import net.minecraft.world.scores.PlayerTeam;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -120,7 +120,7 @@ public class PinShareScreen extends Screen {
             paymentColor = itemRequired ? PinUtil.findSimilarPinColor(MC.player, pin.color()) : null;
         }
         if (selected != null && players.stream().noneMatch(e -> e.id().equals(selected))) selected = null;
-        scrollRow = Mth.clamp(scrollRow, 0, maxScroll());
+        scrollRow = ModUtil.clamp(scrollRow, 0, maxScroll());
         confirmButton.active = selected != null && (!itemRequired || paymentColor != null);
     }
 
@@ -141,11 +141,17 @@ public class PinShareScreen extends Screen {
 
     //~ if <26.1 'graphics.nextStratum()' -> 'graphics.flush()' {
     @Override
-    //~ if <26.1 'extractBackground' -> 'renderBackground'
+    //? >26.3 {
+    public void extractBackground(@NotNull GuiGraphicsExtractor graphics) {
+        float a = graphics.partialTicks();
+    //?} else {
+    /*//~ if <26.1 'extractBackground' -> 'renderBackground'
     public void extractBackground(@NotNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    *///?}
         parent.setPinPreview(pin.x(), pin.z(), pin.color());
         //? >=26.1 {
-        parent.extractBackground(graphics, -10000, -10000, a);
+        //~ if >26.3 ', -10000, -10000, a)' -> ')'
+        parent.extractBackground(graphics);
         graphics.nextStratum();
         //?}
         parent.extractAsBackground(graphics, a);
@@ -162,10 +168,17 @@ public class PinShareScreen extends Screen {
     //~}
 
     @Override
-    //~ if <26.1 'extractRenderState' -> 'render'
+    //? >26.3 {
+    public void extractRenderState(@NotNull GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+        super.extractRenderState(graphics);
+    //?} else {
+    /*//~ if <26.1 'extractRenderState' -> 'render'
     public void extractRenderState(@NotNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
         //~ if <26.1 'extractRenderState' -> 'render'
         super.extractRenderState(graphics, mouseX, mouseY, a);
+    *///?}
 
         graphics.text(font, title, width / 2 - font.width(title) / 2, top, -1);
 
@@ -228,8 +241,8 @@ public class PinShareScreen extends Screen {
             if (index >= 0) {
                 selected = players.get(index).id();
                 confirmButton.active = !itemRequired || paymentColor != null;
-                MC.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
-                        net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK, 1.0F));
+                //~ if >26.3 'UI_BUTTON_CLICK, 1.0F)' -> 'UI_BUTTON_CLICK)'
+                MC.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK));
                 return true;
             }
         }
@@ -240,7 +253,7 @@ public class PinShareScreen extends Screen {
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
         if (maxScroll() > 0 && mouseX >= left && mouseX < left + PANEL_W + 6 && mouseY >= listY && mouseY < listY + LIST_H) {
-            scrollRow = Mth.clamp(scrollRow - (int) Math.signum(scrollY), 0, maxScroll());
+            scrollRow = ModUtil.clamp(scrollRow - (int) Math.signum(scrollY), 0, maxScroll());
             return true;
         }
         return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);

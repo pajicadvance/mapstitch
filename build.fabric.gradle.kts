@@ -121,7 +121,7 @@ dependencies {
 }
 
 loom {
-    accessWidenerPath = rootProject.file("src/main/resources/aw/${sc.current.version}.ct")
+    accessWidenerPath = rootProject.file("src/main/resources/aw/${sc.current.project.substringBefore('-')}.ct")
 
     decompilerOptions.named("vineflower") {
         options.put("mark-corresponding-synthetics", "1")
@@ -161,7 +161,7 @@ tasks {
             set(key, value)
         }
 
-        val ct = "aw/${sc.current.version}.ct"
+        val ct = "aw/${sc.current.project.substringBefore('-')}.ct"
         val mixinJava = "JAVA_${requiredJava.majorVersion}"
         val depends = fabricDepends
         val suggests = fabricSuggests

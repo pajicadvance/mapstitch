@@ -2,7 +2,7 @@ package me.pajic.mapstitch.platform.version;
 
 //? 26.3 {
 
-import me.pajic.mapstitch.platform.MultiVersionUtil;
+/*import me.pajic.mapstitch.platform.MultiVersionUtil;
 import me.pajic.mapstitch.worldmap.WorldMapScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -14,6 +14,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.saveddata.maps.MapId;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import org.jetbrains.annotations.Nullable;
@@ -66,6 +67,11 @@ public class Util26_3 implements MultiVersionUtil {
     }
 
     @Override
+    public int dyeColor(DyeColor dye) {
+        return dye.getTextureDiffuseColor();
+    }
+
+    @Override
     public void renderMap(Minecraft mc, GuiGraphicsExtractor graphics, MapId id, MapItemSavedData data, @Nullable WorldMapScreen.GridPos gridPos, boolean minimap) {
         MapRenderState state = new MapRenderState();
         mc.getMapRenderer().extractRenderState(id, data, state);
@@ -103,4 +109,4 @@ public class Util26_3 implements MultiVersionUtil {
         }
     }
 }
-//?}
+*///?}

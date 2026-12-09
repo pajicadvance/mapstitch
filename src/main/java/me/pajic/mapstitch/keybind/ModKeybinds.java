@@ -43,7 +43,8 @@ public class ModKeybinds {
 		if (client.player != null && client.level != null) {
             if (OPEN_WORLD_MAP.consumeClick()) {
                 client.player.playSound(SoundEvents.BOOK_PAGE_TURN);
-                MultiLoaderUtil.INSTANCE.c2s(new C2SPlaySound(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.BOOK_PAGE_TURN)));
+                //~ if >26.3 'BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.BOOK_PAGE_TURN)' -> 'SoundEvents.BOOK_PAGE_TURN'
+                MultiLoaderUtil.INSTANCE.c2s(new C2SPlaySound(SoundEvents.BOOK_PAGE_TURN));
                 client.setScreenAndShow(new WorldMapScreen(-1));
             }
             if (TOGGLE_MINIMAP.consumeClick()) MinimapOverlay.toggle();

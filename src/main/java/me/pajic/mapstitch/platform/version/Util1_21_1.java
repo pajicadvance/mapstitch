@@ -15,6 +15,7 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FastColor;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.saveddata.maps.MapId;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import org.jetbrains.annotations.Nullable;
@@ -70,6 +71,11 @@ public class Util1_21_1 implements MultiVersionUtil {
     @Override
     public int as8BitChannel(float f) {
         return FastColor.as8BitChannel(f);
+    }
+
+    @Override
+    public int dyeColor(DyeColor dye) {
+        return dye.getTextureDiffuseColor();
     }
 
     @Override

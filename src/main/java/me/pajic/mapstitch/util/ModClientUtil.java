@@ -14,7 +14,6 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.util.Mth;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -71,7 +70,7 @@ public class ModClientUtil {
             if (name != null) {
                 Font font = mc.font;
                 float width = font.width(name);
-                float scale = Mth.clamp(25F / width, 0.5F, 1) / decorScale;
+                float scale = ModUtil.clamp(25F / width, 0.5F, 1) / decorScale;
                 MultiVersionUtil.INSTANCE.pushPose(graphics);
                 MultiVersionUtil.INSTANCE.translatePose(graphics, dx / 2F + 64F - width * scale / 2F, dy / 2F + 64F + 4F / decorScale, -0.025F);
                 MultiVersionUtil.INSTANCE.scalePose(graphics, scale, scale, 1);
@@ -193,8 +192,13 @@ public class ModClientUtil {
 
     public static void cartographyUpdateButton(Button button, AbstractContainerMenu menu) {
         if (button == null) return;
-        button.visible = AtlasCartographyHandler.isAtlasRelatedRecipe(menu.getSlot(0).getItem(), menu.getSlot(1).getItem());
+        //? >26.3 {
+        button.setVisible(AtlasCartographyHandler.isAtlasRelatedRecipe(menu.getSlot(0).getItem(), menu.getSlot(1).getItem()));
+        if (!button.isVisible()) return;
+        //?} else {
+        /*button.visible = AtlasCartographyHandler.isAtlasRelatedRecipe(menu.getSlot(0).getItem(), menu.getSlot(1).getItem());
         if (!button.visible) return;
+        *///?}
         CartographyTableMenuExtension ext = (CartographyTableMenuExtension) menu;
         boolean copy = ext.mapstitch$getAtlasMode() == AtlasCartographyHandler.MODE_COPY;
         String key = MODE_KEY + (copy ? "copy" : "merge");

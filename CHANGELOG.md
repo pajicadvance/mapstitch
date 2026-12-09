@@ -1,2 +1,2 @@
-- Added JEI support for the atlas and atlas pin bulk dyeing recipes.
-- Fixed the atlas recipe sharing crafting state between the server and the client in singleplayer.
+- Added Fabric 26.4 version.
+- Added an option to not hide the minimap when the F3 screen is open.

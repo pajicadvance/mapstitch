@@ -125,7 +125,7 @@ dependencies {
 
 neoForge {
     version = property("loader.neo") as String
-    accessTransformers.from(rootProject.file("src/main/resources/aw/${sc.current.version}.cfg"))
+    accessTransformers.from(rootProject.file("src/main/resources/aw/${sc.current.project.substringBefore('-')}.cfg"))
     validateAccessTransformers = true
 
     mods {
@@ -173,7 +173,7 @@ tasks {
             set(key, value)
         }
 
-        val at = "aw/${sc.current.version}.cfg"
+        val at = "aw/${sc.current.project.substringBefore('-')}.cfg"
         val mixinJava = "JAVA_${requiredJava.majorVersion}"
         val neoDepends = neoDependencies
 

@@ -34,7 +34,8 @@ public class MapRendererMixin {
 	@Definition(id = "showOnlyFrame", local = @Local(type = boolean.class, name = "showOnlyFrame", argsOnly = true))
 	@Expression("showOnlyFrame")
 	@ModifyExpressionValue(
-			method = "render",
+			//~ if >26.3 '"render"' -> '"submit"'
+			method = "submit",
 			at = @At("MIXINEXTRAS:EXPRESSION")
 	)
 	private boolean checkCompass(boolean original) {
@@ -42,7 +43,8 @@ public class MapRendererMixin {
 	}
 
 	@ModifyExpressionValue(
-			method = "render",
+			//~ if >26.3 '"render"' -> '"submit"'
+			method = "submit",
 			at = @At(
 					value = "FIELD",
 					target = "Lnet/minecraft/client/renderer/state/MapRenderState$MapDecorationRenderState;renderOnFrame:Z",

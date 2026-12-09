@@ -1,8 +1,8 @@
 package me.pajic.mapstitch.mixin.client;
 
-//? >=26.1 {
+//? >=26.1 && <=26.3 {
 
-import me.pajic.mapstitch.keybind.AtlasMouseActions;
+/*import me.pajic.mapstitch.keybind.AtlasMouseActions;
 import net.minecraft.client.gui.ItemSlotMouseAction;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import org.spongepowered.asm.mixin.Mixin;
@@ -24,4 +24,4 @@ public abstract class AbstractContainerScreenMixin {
 		addItemSlotMouseAction(new AtlasMouseActions());
 	}
 }
-//?}
+*///?}

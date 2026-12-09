@@ -248,6 +248,8 @@
   "mapstitch.client_config.minimap.yOffset.desc": "Moves the minimap vertically.",
   "mapstitch.client_config.minimap.preventEffectOverlap": "Prevent effect overlay overlap",
   "mapstitch.client_config.minimap.preventEffectOverlap.desc": "Moves the minimap under the effect HUD when minimap position is top right and the player has active effects to prevent overlap.",
+  "mapstitch.client_config.minimap.hideWithDebugScreen": "Hide with debug screen",
+  "mapstitch.client_config.minimap.hideWithDebugScreen.desc": "Hides the minimap while the debug screen (F3) is shown.",
   "mapstitch.client_config.worldMap": "World map",
   "mapstitch.client_config.worldMap.textHighlightColor": "Text highlight color",
   "mapstitch.client_config.worldMap.textHighlightColor.desc": "Controls the color of highlighted text in the world map.",

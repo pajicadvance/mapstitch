@@ -6,6 +6,8 @@ import me.pajic.mapstitch.pin.ClientPins;
 import me.pajic.mapstitch.pin.Pin;
 import me.pajic.mapstitch.pin.PinUtil;
 import me.pajic.mapstitch.platform.MultiLoaderUtil;
+import me.pajic.mapstitch.util.ModUtil;
+import me.pajic.mapstitch.platform.MultiVersionUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
@@ -14,7 +16,6 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.util.Mth;
 import net.minecraft.world.item.DyeColor;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -88,7 +89,7 @@ public class PinPlacementScreen extends Screen {
             selected = colors.contains(PinUtil.DEFAULT_COLOR) ? Integer.valueOf(PinUtil.DEFAULT_COLOR)
                     : colors.isEmpty() ? null : colors.getFirst();
         }
-        scrollRow = Mth.clamp(scrollRow, 0, maxScroll());
+        scrollRow = ModUtil.clamp(scrollRow, 0, maxScroll());
 
         int buttonsY = paletteY + PALETTE_H + 18;
         confirmButton = addRenderableWidget(Button.builder(
@@ -126,11 +127,17 @@ public class PinPlacementScreen extends Screen {
 
     //~ if <26.1 'graphics.nextStratum()' -> 'graphics.flush()' {
     @Override
-    //~ if <26.1 'extractBackground' -> 'renderBackground'
+    //? >26.3 {
+    public void extractBackground(@NotNull GuiGraphicsExtractor graphics) {
+        float a = graphics.partialTicks();
+    //?} else {
+    /*//~ if <26.1 'extractBackground' -> 'renderBackground'
     public void extractBackground(@NotNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    *///?}
         parent.setPinPreview(x, z, selected);
         //? >=26.1 {
-        parent.extractBackground(graphics, -10000, -10000, a);
+        //~ if >26.3 ', -10000, -10000, a)' -> ')'
+        parent.extractBackground(graphics);
         graphics.nextStratum();
         //?}
         parent.extractAsBackground(graphics, a);
@@ -147,10 +154,17 @@ public class PinPlacementScreen extends Screen {
     //~}
 
     @Override
-    //~ if <26.1 'extractRenderState' -> 'render'
+    //? >26.3 {
+    public void extractRenderState(@NotNull GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+        super.extractRenderState(graphics);
+    //?} else {
+    /*//~ if <26.1 'extractRenderState' -> 'render'
     public void extractRenderState(@NotNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
         //~ if <26.1 'extractRenderState' -> 'render'
         super.extractRenderState(graphics, mouseX, mouseY, a);
+    *///?}
 
         graphics.text(font, title, width / 2 - font.width(title) / 2, top, -1);
         if (showCoords) {
@@ -208,7 +222,8 @@ public class PinPlacementScreen extends Screen {
             if (index >= 0) {
                 selected = colors.get(index);
                 confirmButton.active = true;
-                MC.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+                //~ if >26.3 'UI_BUTTON_CLICK, 1.0F)' -> 'UI_BUTTON_CLICK)'
+                MC.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
                 return true;
             }
         }
@@ -219,7 +234,7 @@ public class PinPlacementScreen extends Screen {
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
         if (maxScroll() > 0 && inPalette(mouseX, mouseY)) {
-            scrollRow = Mth.clamp(scrollRow - (int) Math.signum(scrollY), 0, maxScroll());
+            scrollRow = ModUtil.clamp(scrollRow - (int) Math.signum(scrollY), 0, maxScroll());
             return true;
         }
         return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
@@ -259,7 +274,7 @@ public class PinPlacementScreen extends Screen {
 
     private static Set<Integer> freeColors() {
         Set<Integer> set = new LinkedHashSet<>();
-        for (DyeColor dye : DyeColor.values()) set.add(dye.getTextureDiffuseColor() & 0xFFFFFF);
+        for (DyeColor dye : DyeColor.values()) set.add(MultiVersionUtil.INSTANCE.dyeColor(dye) & 0xFFFFFF);
         for (Pin pin : ClientPins.get()) set.add(pin.color() & 0xFFFFFF);
         return set;
     }
