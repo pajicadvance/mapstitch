@@ -1,5 +1,6 @@
 package me.pajic.mapstitch.worldmap;
 
+import me.pajic.mapstitch.detail.DetailTextures;
 import it.unimi.dsi.fastutil.Pair;
 import it.unimi.dsi.fastutil.objects.ObjectBooleanImmutablePair;
 import me.pajic.mapstitch.MapStitch;
@@ -89,6 +90,8 @@ public class WorldMapScreen extends Screen {
 	private double camX, camZ;
 	private int mouseX, mouseY;
 	private float zoom;
+	private double renderZoomLevel;
+	private long lastZoomUpdate;
 	private int screenW, screenH;
 	private int scale;
 	private boolean help;
@@ -186,6 +189,8 @@ public class WorldMapScreen extends Screen {
 		WorldMapState state = WorldMapStateHolder.state();
 		scale = scaleOverride > -1 ? scaleOverride : state.scale;
 		zoomLevel = state.zoom;
+		renderZoomLevel = zoomLevel;
+		lastZoomUpdate = System.nanoTime();
 		camX = state.x;
 		camZ = state.z;
 		help = state.help;
@@ -240,8 +245,9 @@ public class WorldMapScreen extends Screen {
     private int originX(int gx, int scale) { return gx * (128 << scale) - 64; }
     private int originZ(int gy, int scale) { return gy * (128 << scale) - 64; }
 
-    private double screenOffsetX() { return Math.round(screenW / 2.0 - camX * zoom); }
-    private double screenOffsetZ() { return Math.round(screenH / 2.0 - camZ * zoom); }
+    private double screenOffsetX() { return snap(screenW / 2.0 - camX * zoom); }
+    private double screenOffsetZ() { return snap(screenH / 2.0 - camZ * zoom); }
+    private double snap(double offset) { return renderZoomLevel == zoomLevel ? Math.round(offset) : offset; }
 
     public double worldToScreenX(double worldX) { return worldX * zoom + screenOffsetX(); }
     public double worldToScreenZ(double worldZ) { return worldZ * zoom + screenOffsetZ(); }
@@ -254,13 +260,14 @@ public class WorldMapScreen extends Screen {
     private int cellEdgeX(int gx) { return (int) Math.round(worldToScreenX(gridOriginX(gx))); }
     private int cellEdgeY(int gy) { return (int) Math.round(worldToScreenZ(gridOriginZ(gy))); }
 
-	@SuppressWarnings("DataFlowIssue")
+
 	@Override
     //? >26.3 {
     public void extractRenderState(@NotNull GuiGraphicsExtractor graphics) {
         extractMapScreen(graphics, graphics.mouseX(), graphics.mouseY(), graphics.partialTicks());
     }
 
+    @SuppressWarnings("DataFlowIssue")
     private void extractMapScreen(@NotNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
     //?} else {
     /*//~ if <26.1 'extractRenderState' -> 'render'
@@ -270,6 +277,7 @@ public class WorldMapScreen extends Screen {
             //? <26.1 {
             /*renderBackground(graphics, mouseX, mouseY, a);
              *///?}
+            updateZoom();
             mapSize = 128 << scale;
             mapPixels = mapSize * zoom;
             this.mouseX = mouseX;
@@ -306,6 +314,19 @@ public class WorldMapScreen extends Screen {
         else updateTimer -= a;
 	}
 
+    private void updateZoom() {
+        long now = System.nanoTime();
+        if (MapStitchClient.CONFIG.worldMap.smoothZoom.get()) {
+            double dt = Math.min((now - lastZoomUpdate) / 1_000_000.0, 100.0);
+            renderZoomLevel += (zoomLevel - renderZoomLevel) * (1.0 - Math.exp(-dt / 50.0));
+            if (Math.abs(zoomLevel - renderZoomLevel) < 0.002) renderZoomLevel = zoomLevel;
+        } else {
+            renderZoomLevel = zoomLevel;
+        }
+        lastZoomUpdate = now;
+        zoom = (float) Math.pow(2, renderZoomLevel - scale);
+    }
+
     public void extractAsBackground(GuiGraphicsExtractor graphics, float a) {
         renderingAsBackground = true;
         //? >26.3 {
@@ -338,7 +359,6 @@ public class WorldMapScreen extends Screen {
 			posZ = MC.player.blockPosition().getZ();
 			if (follow) centerMap();
 		}
-		zoom = (float) Math.pow(2, zoomLevel) / (float) Math.pow(2, scale);
         List<String> locations = MapStitch.CONFIG.itemRequirements.worldMapAtlasScan;
 		List<ItemStack> items = new ArrayList<>();
         for (int i = 0; i < MC.player.getInventory().getContainerSize(); i++) {
@@ -422,7 +442,7 @@ public class WorldMapScreen extends Screen {
 		DECORATIONS.forEach((gp, decors) -> {
 			double px = worldToScreenX(gridOriginX(gp.gx));
 			double py = worldToScreenZ(gridOriginZ(gp.gy));
-			float s = (float) Math.pow(2, zoomLevel);
+			float s = (float) Math.pow(2, renderZoomLevel);
             MultiVersionUtil.INSTANCE.pushPose(graphics);
             MultiVersionUtil.INSTANCE.translatePose(graphics, (float) px, (float) py, 0);
             MultiVersionUtil.INSTANCE.scalePose(graphics, (float) (mapPixels / 128), (float) (mapPixels / 128), 0);
@@ -444,6 +464,7 @@ public class WorldMapScreen extends Screen {
                 if (id != null && mapCenter != null) {
                     MapItemSavedData data = MC.level.getMapData(id);
                     if (data != null && dimensionId.equals(data.dimension.identifier())) {
+                        DetailTextures.setCenter(MC, id, data, mapCenter);
                         //~ if <26.1 'MapRenderState.MapDecorationRenderState' -> 'MapDecoration'
                         List<MapRenderState.MapDecorationRenderState> decors = ModClientUtil.extractDecors(data, id, MC);
                         if (ModClientUtil.isExplorationMap(decors, map/*? >=26.1 {*/.create()/*?}*/)) {
@@ -483,7 +504,7 @@ public class WorldMapScreen extends Screen {
             double posScale = markerMapPixels / 128.0;
             double tileOriginX = worldToScreenX(originX(gp.gx(), gp.scale));
             double tileOriginY = worldToScreenZ(originZ(gp.gy(), gp.scale));
-            float decorSize = (float) Math.pow(2, zoomLevel - scale + gp.scale);
+            float decorSize = (float) Math.pow(2, renderZoomLevel - scale + gp.scale);
 
             //~ if <26.1 'MapRenderState.MapDecorationRenderState' -> 'MapDecoration'
             List<MapRenderState.MapDecorationRenderState> onScreen = new ArrayList<>();
@@ -663,7 +684,7 @@ public class WorldMapScreen extends Screen {
 				).withColor(c), true),
 				new ObjectBooleanImmutablePair<>(Component.translatable(
 						"mapstitch.gui.worldmap.zoom",
-						white(zoom * Math.round(Math.pow(2, scale)) + "x")
+						white((float) Math.pow(2, zoomLevel) + "x")
 				).withColor(c), true),
                 new ObjectBooleanImmutablePair<>(Component.translatable("mapstitch.gui.worldmap.pin_mode").withColor(c), pinMode),
 				new ObjectBooleanImmutablePair<>(Component.translatable(

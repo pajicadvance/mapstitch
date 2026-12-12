@@ -19,6 +19,10 @@ import me.pajic.mapstitch.networking.payload.S2CDimensionIds;
 import me.pajic.mapstitch.networking.payload.S2COpenWorldMapScreen;
 import me.pajic.mapstitch.networking.payload.S2CPlaySound;
 import me.pajic.mapstitch.networking.payload.S2CSyncPins;
+import me.pajic.mapstitch.networking.payload.S2CMapDetail;
+import me.pajic.mapstitch.networking.payload.S2CFoliageColors;
+import me.pajic.mapstitch.networking.payload.C2SRequestMapDetails;
+import me.pajic.mapstitch.detail.MapDetailSync;
 import me.pajic.mapstitch.networking.payload.S2CSyncWorldMap;
 import me.pajic.mapstitch.pin.PinShares;
 import me.pajic.mapstitch.recipe.ModRecipes;
@@ -69,12 +73,18 @@ public class FabricEntrypoint implements ModInitializer {
         PayloadTypeRegistry.clientboundPlay().register(S2CSyncWorldMap.TYPE, S2CSyncWorldMap.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(S2CPlaySound.TYPE, S2CPlaySound.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(S2CSyncPins.TYPE, S2CSyncPins.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(S2CMapDetail.TYPE, S2CMapDetail.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(S2CFoliageColors.TYPE, S2CFoliageColors.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(C2SPlaySound.TYPE, C2SPlaySound.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(C2SSetEjectMode.TYPE, C2SSetEjectMode.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(C2SEjectMap.TYPE, C2SEjectMap.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(C2SPlacePin.TYPE, C2SPlacePin.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(C2SRemovePin.TYPE, C2SRemovePin.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(C2SSharePin.TYPE, C2SSharePin.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(C2SRequestMapDetails.TYPE, C2SRequestMapDetails.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(C2SRequestMapDetails.TYPE, (payload, context) ->
+                MapDetailSync.handleRequest(payload, context.player())
+        );
         ServerPlayNetworking.registerGlobalReceiver(C2SPlaySound.TYPE, (payload, context) ->
                 ServerNetworkEvents.playSound(payload, context.player())
         );
@@ -97,7 +107,10 @@ public class FabricEntrypoint implements ModInitializer {
                 PinShares.registerCommands(dispatcher)
         );
         ServerTickEvents.END_SERVER_TICK.register(PinShares::tick);
+        ServerTickEvents.END_SERVER_TICK.register(MapDetailSync::tick);
         ServerLifecycleEvents.SERVER_STOPPING.register(PinShares::onServerStopping);
+        ServerLifecycleEvents.SERVER_STOPPING.register(s -> MapDetailSync.clear());
+        ServerLifecycleEvents.END_DATA_PACK_RELOAD.register((s, r, success) -> MapDetailSync.sendFoliageColorsToAll(s));
         CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(output -> {
             //~ if <26.1 'insertAfter' -> 'addAfter'
             output.insertAfter(Items.MAP, ModItems.ATLAS_PIN.getDefaultInstance());

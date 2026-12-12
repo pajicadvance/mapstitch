@@ -10,6 +10,8 @@ import me.pajic.mapstitch.networking.payload.S2CDimensionIds;
 import me.pajic.mapstitch.networking.payload.S2COpenWorldMapScreen;
 import me.pajic.mapstitch.networking.payload.S2CPlaySound;
 import me.pajic.mapstitch.networking.payload.S2CSyncPins;
+import me.pajic.mapstitch.networking.payload.S2CMapDetail;
+import me.pajic.mapstitch.networking.payload.S2CFoliageColors;
 import me.pajic.mapstitch.networking.payload.S2CSyncWorldMap;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -53,6 +55,7 @@ public class FabricClientEntrypoint implements ClientModInitializer {
         KeyMappingHelper.registerKeyMapping(ModKeybinds.TOGGLE_PIN_MODE);
         //~}
         ClientTickEvents.END_CLIENT_TICK.register(ModKeybinds::onClientTick);
+        ClientTickEvents.END_CLIENT_TICK.register(c -> ClientNetworkEvents.tickMapDetails());
         ClientPlayNetworking.registerGlobalReceiver(S2CDimensionIds.TYPE, (payload, c) ->
                 ClientNetworkEvents.setDimensionIds(payload)
         );
@@ -67,6 +70,12 @@ public class FabricClientEntrypoint implements ClientModInitializer {
         );
         ClientPlayNetworking.registerGlobalReceiver(S2CSyncPins.TYPE, (payload, c) ->
                 ClientNetworkEvents.syncPins(payload)
+        );
+        ClientPlayNetworking.registerGlobalReceiver(S2CMapDetail.TYPE, (payload, c) ->
+                ClientNetworkEvents.handleMapDetail(payload)
+        );
+        ClientPlayNetworking.registerGlobalReceiver(S2CFoliageColors.TYPE, (payload, c) ->
+                ClientNetworkEvents.setFoliageColors(payload)
         );
         //? >=26.1 {
         HudElementRegistry.attachElementBefore(

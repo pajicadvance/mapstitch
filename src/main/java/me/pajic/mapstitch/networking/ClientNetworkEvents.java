@@ -1,6 +1,10 @@
 package me.pajic.mapstitch.networking;
 
 import me.pajic.mapstitch.MapStitchClient;
+import me.pajic.mapstitch.detail.BlockAppearance;
+import me.pajic.mapstitch.detail.ClientMapDetails;
+import me.pajic.mapstitch.networking.payload.S2CFoliageColors;
+import me.pajic.mapstitch.networking.payload.S2CMapDetail;
 import me.pajic.mapstitch.networking.payload.S2CDimensionIds;
 import me.pajic.mapstitch.networking.payload.S2CSyncPins;
 import me.pajic.mapstitch.pin.ClientPins;
@@ -38,5 +42,17 @@ public class ClientNetworkEvents {
 
     public static void syncPins(S2CSyncPins payload) {
         ClientPins.set(payload.pins());
+    }
+
+    public static void handleMapDetail(S2CMapDetail payload) {
+        ClientMapDetails.handle(payload);
+    }
+
+    public static void setFoliageColors(S2CFoliageColors payload) {
+        BlockAppearance.setDyeColors(payload.colors());
+    }
+
+    public static void tickMapDetails() {
+        ClientMapDetails.tick();
     }
 }

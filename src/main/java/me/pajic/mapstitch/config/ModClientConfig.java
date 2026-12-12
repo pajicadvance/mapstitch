@@ -21,6 +21,7 @@ public class ModClientConfig extends Config {
 
     public Minimap minimap = new Minimap();
     public WorldMap worldMap = new WorldMap();
+    public Rendering rendering = new Rendering();
     public MinimapInfo minimapInfo = new MinimapInfo();
     public PlayerMarkers playerMarkers = new PlayerMarkers();
     public Sounds sounds = new Sounds();
@@ -42,8 +43,15 @@ public class ModClientConfig extends Config {
         public ValidatedEnum<TextHighlightColor> textHighlightColor = new ValidatedEnum<>(TextHighlightColor.YELLOW);
         public ValidatedInt textBackgroundOpacity = new ValidatedInt(50, 100, 0);
         public ValidatedBoolean checkerboard = new ValidatedBoolean();
+        public ValidatedBoolean smoothZoom = new ValidatedBoolean();
         public ValidatedBoolean buttons = new ValidatedBoolean();
         public ValidatedBoolean help = new ValidatedBoolean();
+    }
+
+    public static class Rendering extends ConfigSection {
+        public ValidatedBoolean detailed = new ValidatedBoolean();
+        public ValidatedBoolean heightShading = new ValidatedBoolean();
+        public ValidatedBoolean daylightCycle = new ValidatedBoolean();
     }
 
     public static class MinimapInfo extends ConfigSection {

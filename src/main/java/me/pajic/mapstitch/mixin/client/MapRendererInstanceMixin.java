@@ -6,7 +6,10 @@ package me.pajic.mapstitch.mixin.client;
 import com.llamalad7.mixinextras.expression.Expression;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Local;
+import me.pajic.mapstitch.detail.DetailTextures;
 import me.pajic.mapstitch.util.ModClientUtil;
+import net.minecraft.client.renderer.RenderType;
+import org.objectweb.asm.Opcodes;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.MapRenderer;
 import net.minecraft.world.level.saveddata.maps.MapDecoration;
@@ -27,6 +30,18 @@ public class MapRendererInstanceMixin {
     )
     private boolean checkCompass(boolean original) {
         return original || !ModClientUtil.hasCompass(Minecraft.getInstance(), "playerMarker");
+    }
+
+    @ModifyExpressionValue(
+            method = "draw",
+            at = @At(
+                    value = "FIELD",
+                    target = "Lnet/minecraft/client/gui/MapRenderer$MapInstance;renderType:Lnet/minecraft/client/renderer/RenderType;",
+                    opcode = Opcodes.GETFIELD
+            )
+    )
+    private RenderType useDetailTexture(RenderType original) {
+        return DetailTextures.override != null ? RenderType.text(DetailTextures.override) : original;
     }
 
     @ModifyExpressionValue(

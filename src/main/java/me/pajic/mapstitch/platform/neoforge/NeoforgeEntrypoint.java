@@ -18,6 +18,11 @@ import me.pajic.mapstitch.networking.payload.S2CDimensionIds;
 import me.pajic.mapstitch.networking.payload.S2COpenWorldMapScreen;
 import me.pajic.mapstitch.networking.payload.S2CPlaySound;
 import me.pajic.mapstitch.networking.payload.S2CSyncPins;
+import me.pajic.mapstitch.networking.payload.S2CMapDetail;
+import me.pajic.mapstitch.networking.payload.S2CFoliageColors;
+import net.neoforged.neoforge.event.OnDatapackSyncEvent;
+import me.pajic.mapstitch.networking.payload.C2SRequestMapDetails;
+import me.pajic.mapstitch.detail.MapDetailSync;
 import me.pajic.mapstitch.networking.payload.S2CSyncWorldMap;
 import me.pajic.mapstitch.pin.PinShares;
 import me.pajic.mapstitch.recipe.ModRecipes;
@@ -59,7 +64,12 @@ public class NeoforgeEntrypoint {
         if (CompatFlags.OHMEGA_LOADED) OhmegaCompat.setupAccessories(modBus);
         NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent e) -> PinShares.registerCommands(e.getDispatcher()));
         NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post e) -> PinShares.tick(e.getServer()));
+        NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post e) -> MapDetailSync.tick(e.getServer()));
         NeoForge.EVENT_BUS.addListener((ServerStoppingEvent e) -> PinShares.onServerStopping(e.getServer()));
+        NeoForge.EVENT_BUS.addListener((ServerStoppingEvent e) -> MapDetailSync.clear());
+        NeoForge.EVENT_BUS.addListener((OnDatapackSyncEvent e) -> {
+            if (e.getPlayer() == null) MapDetailSync.sendFoliageColorsToAll(e.getPlayerList().getServer());
+        });
     }
 
     @SubscribeEvent
@@ -98,6 +108,15 @@ public class NeoforgeEntrypoint {
         );
         registrar.playToClient(S2CSyncPins.TYPE, S2CSyncPins.CODEC
                 /^? <26.1 {^//^, (payload, c) -> ClientNetworkEvents.syncPins(payload)^//^?}^/
+        );
+        registrar.playToClient(S2CMapDetail.TYPE, S2CMapDetail.CODEC
+                /^? <26.1 {^//^, (payload, c) -> ClientNetworkEvents.handleMapDetail(payload)^//^?}^/
+        );
+        registrar.playToClient(S2CFoliageColors.TYPE, S2CFoliageColors.CODEC
+                /^? <26.1 {^//^, (payload, c) -> ClientNetworkEvents.setFoliageColors(payload)^//^?}^/
+        );
+        registrar.playToServer(C2SRequestMapDetails.TYPE, C2SRequestMapDetails.CODEC, (payload, context) ->
+                MapDetailSync.handleRequest(payload, context.player())
         );
         registrar.playToServer(C2SPlaySound.TYPE, C2SPlaySound.CODEC, (payload, context) ->
                 ServerNetworkEvents.playSound(payload, context.player())

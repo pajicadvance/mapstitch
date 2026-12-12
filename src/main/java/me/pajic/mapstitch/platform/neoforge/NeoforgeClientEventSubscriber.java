@@ -5,6 +5,7 @@ package me.pajic.mapstitch.platform.neoforge;
 /*import me.pajic.mapstitch.MapStitch;
 import me.pajic.mapstitch.keybind.ModKeybinds;
 import me.pajic.mapstitch.minimap.MinimapOverlay;
+import me.pajic.mapstitch.networking.ClientNetworkEvents;
 import net.minecraft.client.Minecraft;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -18,11 +19,12 @@ import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 //? >=26.1 {
 import net.minecraft.client.KeyMapping;
 import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlersEvent;
-import me.pajic.mapstitch.networking.ClientNetworkEvents;
 import me.pajic.mapstitch.networking.payload.S2CDimensionIds;
 import me.pajic.mapstitch.networking.payload.S2COpenWorldMapScreen;
 import me.pajic.mapstitch.networking.payload.S2CPlaySound;
 import me.pajic.mapstitch.networking.payload.S2CSyncPins;
+import me.pajic.mapstitch.networking.payload.S2CMapDetail;
+import me.pajic.mapstitch.networking.payload.S2CFoliageColors;
 import me.pajic.mapstitch.networking.payload.S2CSyncWorldMap;
 //?} else {
 /^import me.pajic.mapstitch.component.ModDataComponents;
@@ -69,6 +71,7 @@ public class NeoforgeClientEventSubscriber {
     @SubscribeEvent
     private static void onClientTick(ClientTickEvent.Post event) {
         ModKeybinds.onClientTick(Minecraft.getInstance());
+        ClientNetworkEvents.tickMapDetails();
     }
 
     //? >=26.1 {
@@ -88,6 +91,12 @@ public class NeoforgeClientEventSubscriber {
         );
         event.register(S2CSyncPins.TYPE, (payload, c) ->
                 ClientNetworkEvents.syncPins(payload)
+        );
+        event.register(S2CMapDetail.TYPE, (payload, c) ->
+                ClientNetworkEvents.handleMapDetail(payload)
+        );
+        event.register(S2CFoliageColors.TYPE, (payload, c) ->
+                ClientNetworkEvents.setFoliageColors(payload)
         );
     }
     //?} else {

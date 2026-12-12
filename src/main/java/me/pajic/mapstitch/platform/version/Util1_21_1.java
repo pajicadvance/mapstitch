@@ -3,6 +3,7 @@ package me.pajic.mapstitch.platform.version;
 //? 1.21.1 {
 
 /*import com.mojang.blaze3d.systems.RenderSystem;
+import me.pajic.mapstitch.detail.DetailTextures;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import me.pajic.mapstitch.platform.MultiVersionUtil;
@@ -82,10 +83,14 @@ public class Util1_21_1 implements MultiVersionUtil {
     public void renderMap(Minecraft mc, GuiGraphicsExtractor graphics, MapId id, MapItemSavedData data, @Nullable WorldMapScreen.GridPos gp, boolean minimap) {
         if (!minimap) data.getDecorations().forEach(decor -> WorldMapScreen.prepareDecoration(decor, gp));
         ModClientUtil.renderingMinimap = minimap;
+        DetailTextures.override = DetailTextures.get(mc, id, data);
+        DetailTextures.gui = true;
         try {
             mc.gameRenderer.getMapRenderer().render(graphics.pose(), graphics.bufferSource(), id, data, true, 15728880);
         } finally {
             ModClientUtil.renderingMinimap = false;
+            DetailTextures.override = null;
+            DetailTextures.gui = false;
         }
     }
 

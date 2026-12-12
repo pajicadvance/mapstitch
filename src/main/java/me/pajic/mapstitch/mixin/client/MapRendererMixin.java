@@ -6,12 +6,17 @@ import com.llamalad7.mixinextras.expression.Definition;
 import com.llamalad7.mixinextras.expression.Expression;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Local;
+import me.pajic.mapstitch.detail.DetailTextures;
 import me.pajic.mapstitch.extension.MapDecorationRenderStateExtension;
 import me.pajic.mapstitch.util.ModClientUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MapRenderer;
 import net.minecraft.client.renderer.state.MapRenderState;
 import net.minecraft.core.Holder;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.level.saveddata.maps.MapId;
+import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import net.minecraft.world.level.saveddata.maps.MapDecoration;
 import net.minecraft.world.level.saveddata.maps.MapDecorationType;
 import org.objectweb.asm.Opcodes;
@@ -29,6 +34,15 @@ public class MapRendererMixin {
 	)
 	private void extractDecorationType(MapDecoration decoration, CallbackInfoReturnable<MapRenderState.MapDecorationRenderState> cir) {
 		((MapDecorationRenderStateExtension) cir.getReturnValue()).mapstitch$setDecorationType(decoration.type());
+	}
+
+	@Inject(
+			method = "extractRenderState",
+			at = @At("TAIL")
+	)
+	private void useDetailTexture(MapId mapId, MapItemSavedData mapData, MapRenderState mapRenderState, CallbackInfo ci) {
+		Identifier detail = DetailTextures.get(Minecraft.getInstance(), mapId, mapData, !DetailTextures.gui);
+		if (detail != null) mapRenderState.texture = detail;
 	}
 
 	@Definition(id = "showOnlyFrame", local = @Local(type = boolean.class, name = "showOnlyFrame", argsOnly = true))

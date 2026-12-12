@@ -1,5 +1,6 @@
 package me.pajic.mapstitch.minimap;
 
+import me.pajic.mapstitch.detail.DetailTextures;
 import it.unimi.dsi.fastutil.ints.IntIntImmutablePair;
 import me.pajic.mapstitch.MapStitch;
 import me.pajic.mapstitch.MapStitchClient;
@@ -136,6 +137,7 @@ public class MinimapOverlay {
                     if (mapData != null && activeMapCenter != null) {
                         activeMapCenter = ModUtil.alignMapCenter(activeMapCenter, mapData.scale);
                         int s = 1 << mapData.scale;
+                        registerMapCenters();
                         boolean sameDimension = mapData.dimension.equals(MC.level.dimension());
                         boolean centered = sameDimension && MapStitchClient.CONFIG.minimap.mode.get() == MinimapMode.CENTERED;
                         MinimapView view;
@@ -237,6 +239,14 @@ public class MinimapOverlay {
 			}
 		}
 	}
+
+    @SuppressWarnings("DataFlowIssue")
+    private static void registerMapCenters() {
+        for (AtlasMap map : ATLAS_MAPS) {
+            MapItemSavedData data = MapItem.getSavedData(map.id(), MC.level);
+            if (data != null) DetailTextures.setCenter(MC, map.id(), data, map.center());
+        }
+    }
 
     @SuppressWarnings("DataFlowIssue")
     private static void renderCenteredMaps(GuiGraphicsExtractor graphics, MinimapView view, MapItemSavedData active) {

@@ -59,10 +59,6 @@ import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.BundleItem;
 import net.minecraft.world.entity.EquipmentSlot;
 import org.jetbrains.annotations.Nullable;
-//? fabric {
-import me.pajic.mapstitch.util.CompatFlags;
-import me.pajic.mapstitch.compat.RemappedCompat;
-//?}
 //?} else {
 /*import net.minecraft.world.InteractionResultHolder;
 *///?}
@@ -299,11 +295,7 @@ public class AtlasItem extends Item {
             if (!data.locked) ((MapItem) stack.item().value()).update(level, owner, data);
             if (force) data.tickCarriedBy(player, stack/*? >=26.1 {*/.create(), null/*?}*/);
             data.tickCarriedBy(player, atlas/*? >=26.1 {*/, null/*?}*/);
-            //? >=26.1 && fabric {
-            if (CompatFlags.REMAPPED_LOADED) RemappedCompat.sendMapPackets(mapId, data, player);
-            else
-            //?}
-                ModUtil.sendVanillaMapPacket(mapId, data, player, force);
+            ModUtil.sendVanillaMapPacket(mapId, data, player, force);
         }
         INITIALIZED.get(uuid).add(mapId);
     }

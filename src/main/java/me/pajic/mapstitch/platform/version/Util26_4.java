@@ -2,6 +2,7 @@ package me.pajic.mapstitch.platform.version;
 
 //? >26.3 {
 
+import me.pajic.mapstitch.detail.DetailTextures;
 import me.pajic.mapstitch.platform.MultiVersionUtil;
 import me.pajic.mapstitch.worldmap.WorldMapScreen;
 import net.minecraft.client.Minecraft;
@@ -75,7 +76,12 @@ public class Util26_4 implements MultiVersionUtil {
     @Override
     public void renderMap(Minecraft mc, GuiGraphicsExtractor graphics, MapId id, MapItemSavedData data, @Nullable WorldMapScreen.GridPos gridPos, boolean minimap) {
         MapRenderState state = new MapRenderState();
-        mc.getMapRenderer().extractRenderState(id, data, state);
+        DetailTextures.gui = true;
+        try {
+            mc.getMapRenderer().extractRenderState(id, data, state);
+        } finally {
+            DetailTextures.gui = false;
+        }
         if (minimap) state.decorations.clear();
         else if (gridPos != null) state.decorations.forEach(decor -> WorldMapScreen.prepareDecoration(decor, gridPos));
         graphics.map(state);

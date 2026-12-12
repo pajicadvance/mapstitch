@@ -52,6 +52,7 @@ public class ModConfig extends Config {
     public MinimapInfo minimapInfo = new MinimapInfo();
     public ItemRequirements itemRequirements = new ItemRequirements();
     public ValidatedBoolean keepAtlasOnDeath = new ValidatedBoolean(false);
+    public ValidatedBoolean detailedMaps = new ValidatedBoolean(true);
 
     public static class AtlasPins extends ConfigSection {
         public ValidatedBoolean item = new ValidatedBoolean();

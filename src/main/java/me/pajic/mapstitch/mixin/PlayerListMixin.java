@@ -1,5 +1,6 @@
 package me.pajic.mapstitch.mixin;
 
+import me.pajic.mapstitch.detail.MapDetailSync;
 import me.pajic.mapstitch.item.AtlasItem;
 import me.pajic.mapstitch.networking.payload.S2CDimensionIds;
 import me.pajic.mapstitch.pin.PinRefunds;
@@ -36,6 +37,7 @@ public class PlayerListMixin {
         ModUtil.dimensionIds = dimensionIds;
         PinStorage.sync(player);
         PinRefunds.deliver(player);
+        MapDetailSync.sendFoliageColors(player);
 	}
 
 	@Inject(
@@ -45,5 +47,6 @@ public class PlayerListMixin {
 	private void removeModDataFromPlayers(ServerPlayer player, CallbackInfo ci) {
 		AtlasItem.clearInitializedMapsForPlayer(player);
         PinStorage.unload(player);
+        MapDetailSync.removePlayer(player);
 	}
 }
