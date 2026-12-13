@@ -2,7 +2,7 @@
 mod.id = "mapstitch"
 mod.name = "MapStitch"
 mod.group = "me.pajic"
-mod.version = "1.3.0"
+mod.version = "1.3.1"
 mod.description = "World map and minimap using vanilla maps"
 mod.authors = "pajic"
 mod.contributors = "Luth, MerryDreambound"
@@ -36,16 +36,19 @@ dep.trinkets.coords = "eu.pb4:$id:$version"
 dep.ohmega.coords = "maven.modrinth:$id:$version-$loader,$mc"
 dep.curios.coords = "top.theillusivec4.$id:$id-$loader:$version"
 dep.emi.coords = "dev.emi:$id-$loader:$version"
+dep.sereneseasons.coords = "maven.modrinth:serene-seasons:$version"
 include.mixinconstraints = "1.1.0"
 
 [fabric]
 dep.fabric-api.coords = "net.fabricmc.fabric-api:$id:$version"
 dep.modmenu.coords = "com.terraformersmc:$id:$version"
 dep.ohmega.range = ">=1.5.21 <1.6"
+dep.sereneseasons.range = "*"
 dev.runtime_optionals = ["modmenu", "trinkets"]
 
 [neoforge]
 dep.ohmega.range = "[1.5.21, 1.6)"
+dep.sereneseasons.range = "*"
 dev.runtime_optionals = ["curios", "emi"]
 
 
@@ -61,6 +64,7 @@ optional.ohmega = "1.5.21"
 optional.emi = "1.1.24+1.21.1"
 
 [fabric."1.21.1"]
+optional.sereneseasons = "q34wStJM"
 mod.mc_compat = ">=1.21 <=1.21.1"
 required.fabric-api = "0.116.14+1.21.1"
 required.fzzy_config = "0.7.6+1.21"
@@ -68,6 +72,7 @@ optional.modmenu = "11.0.4"
 optional.trinkets = "3.10.0"
 
 [neoforge."1.21.1"]
+optional.sereneseasons = "pHEgQQUE"
 mod.mc_compat = "[1.21, 1.21.1]"
 required.fzzy_config = "0.7.6+1.21+neoforge"
 optional.curios = "9.5.1+1.21.1"
@@ -84,12 +89,14 @@ optional.trinkets = "4.0.0-beta.3+26.1"
 optional.ohmega = "1.5.21"
 
 [fabric."26.1.2"]
+optional.sereneseasons = "3QhXaElS"
 mod.mc_compat = "~26.1"
 required.fabric-api = "0.155.2+26.1.2"
 required.fzzy_config = "0.7.6+26.1-pre-3"
 optional.modmenu = "18.0.0"
 
 [neoforge."26.1.2"]
+optional.sereneseasons = "2w3HOw6L"
 mod.mc_compat = "[26.1, 26.2)"
 required.fzzy_config = "0.7.6+26.1-pre-3+neoforge"
 optional.curios = "15.0.0+26.1.2"
@@ -106,12 +113,14 @@ optional.trinkets = "4.1.0-beta.2+26.2"
 optional.ohmega = "1.5.21"
 
 [fabric."26.2"]
+optional.sereneseasons = "q5mzi8wy"
 mod.mc_compat = "~26.2"
 required.fabric-api = "0.155.2+26.2"
 required.fzzy_config = "0.7.6+26.2-pre-3"
 optional.modmenu = "20.0.1"
 
 [neoforge."26.2"]
+optional.sereneseasons = "MZd2wAtJ"
 mod.mc_compat = "[26.2, 26.3)"
 required.fzzy_config = "0.7.6+26.2+neoforge"
 optional.curios = "16.0.0+26.2"
@@ -128,12 +137,14 @@ optional.trinkets = "4.2.0+26.3"
 optional.ohmega = "1.5.21"
 
 [fabric."26.3"]
+optional.sereneseasons = "ebrw0hDS"
 mod.mc_compat = "~26.3"
 required.fabric-api = "0.163.0+26.3"
 required.fzzy_config = "0.7.7+fix3+26.3"
 optional.modmenu = "21.0.0"
 
 [neoforge."26.3"]
+optional.sereneseasons = "whXAI4O3"
 mod.mc_compat = "[26.3, 26.4)"
 required.fzzy_config = "0.7.7+fix3+26.3+neoforge"
 optional.curios = "17.0.0-beta.3+26.3"
@@ -149,6 +160,7 @@ optional.trinkets = "4.2.0+26.3"
 optional.ohmega = "1.5.21"
 
 [fabric."26.4"]
+optional.sereneseasons = "i1k80doX"
 mod.mc_compat = "~26.4"
 loader.fabric = "0.20.1"
 required.fabric-api = "0.169.0+26.4"

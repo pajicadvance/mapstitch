@@ -1,3 +1,1 @@
-- Added detailed map rendering, significantly improving map rendering. It works by rendering a "layer" containing additional information on top of the vanilla map, so the vanilla map data stays untouched. This means the feature can be safely toggled at any time, and the mod can be installed/uninstalled without breaking vanilla maps. The feature is also compatible with all modded blocks and biomes without any configuration needed.
-- Added smooth zooming to the world map (can be toggled in the config).
-- Removed Remapped compatibility.
+- Added Serene Seasons compatibility: Detailed maps now update their block and foliage colors on season change.

@@ -94,6 +94,7 @@ Making maps is now cheaper, requiring only 9 paper instead of 8 paper and a comp
 ## Mod integration
 
 - [Trinkets (Updated)](https://modrinth.com/mod/trinkets-updated), [Ohmega](https://modrinth.com/mod/ohmega), [Curios API](https://modrinth.com/mod/curios), or [Trinkets](https://modrinth.com/mod/trinkets): Allows equipping one atlas as an accessory, from where it will function as usual and be prioritized for the minimap
+- [Serene Seasons](https://modrinth.com/mod/serene-seasons): Detailed maps update their block and foliage colors on season change
 
 ## Configuration
 

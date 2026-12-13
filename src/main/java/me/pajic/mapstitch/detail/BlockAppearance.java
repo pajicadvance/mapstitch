@@ -84,7 +84,11 @@ public class BlockAppearance {
         }
     }
 
-    @Nullable
+    public static void invalidateTints() {
+        TINTS.clear();
+        generation++;
+    }
+
     public static BlockState state(String blockId) {
         BlockState cached = STATES.get(blockId);
         if (cached != null || STATES.containsKey(blockId)) return cached;
@@ -165,10 +169,8 @@ public class BlockAppearance {
     private static Info computeInfo(Minecraft mc, BlockState state) {
         try {
             Face face = topFace(mc, state);
-            if (face != null) {
-                int color = textureColor(mc, face.sprite.contents().name());
-                if (color != 0) return new Info(color, face.tintIndex);
-            }
+            int color = textureColor(mc, face.sprite.contents().name());
+            if (color != 0) return new Info(color, face.tintIndex);
         } catch (Throwable e) {
             MapStitch.LOGGER.debug("Couldn't resolve map color for {}", state, e);
         }
@@ -179,7 +181,6 @@ public class BlockAppearance {
         return 0xFF000000 | state.getBlock().defaultMapColor().col;
     }
 
-    @Nullable
     private static Face topFace(Minecraft mc, BlockState state) {
         RandomSource random = RandomSource.create(42);
         //? >=26.1 {
@@ -234,6 +235,7 @@ public class BlockAppearance {
         *///?}
     }
 
+    @SuppressWarnings("deprecation")
     private static int fluidTint(BlockState state) {
         if (state.getFluidState().is(FluidTags.WATER)) return WATER_TINT;
         return state.getFluidState().isEmpty() ? NO_TINT : 0;
