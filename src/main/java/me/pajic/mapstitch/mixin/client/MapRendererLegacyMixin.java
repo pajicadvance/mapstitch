@@ -18,11 +18,11 @@ public class MapRendererLegacyMixin {
 
     @WrapMethod(method = "render")
     private void useWorldDetailTexture(PoseStack poseStack, MultiBufferSource buffer, MapId id, MapItemSavedData data, boolean active, int light, Operation<Void> original) {
-        if (DetailTextures.gui) {
+        if (DetailTextures.location != DetailTextures.Location.HAND) {
             original.call(poseStack, buffer, id, data, active, light);
             return;
         }
-        DetailTextures.override = DetailTextures.get(Minecraft.getInstance(), id, data, true);
+        DetailTextures.override = DetailTextures.get(Minecraft.getInstance(), id, data, active ? DetailTextures.Location.ITEM_FRAME : DetailTextures.Location.HAND);
         try {
             original.call(poseStack, buffer, id, data, active, light);
         } finally {

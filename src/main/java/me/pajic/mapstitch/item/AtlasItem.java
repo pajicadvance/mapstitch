@@ -9,6 +9,8 @@ import me.pajic.mapstitch.mixin.accessor.BundleItemAccessor;
 import me.pajic.mapstitch.networking.payload.S2COpenWorldMapScreen;
 import me.pajic.mapstitch.networking.payload.S2CPlaySound;
 import me.pajic.mapstitch.platform.MultiLoaderUtil;
+import me.pajic.mapstitch.compat.Maps3DCompat;
+import me.pajic.mapstitch.util.CompatFlags;
 import me.pajic.mapstitch.util.ModUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
@@ -293,6 +295,7 @@ public class AtlasItem extends Item {
         if (owner instanceof ServerPlayer player) {
             //~ if <26.1 'item().value()' -> 'getItem()'
             if (!data.locked) ((MapItem) stack.item().value()).update(level, owner, data);
+            if (CompatFlags.MAPS3D_LOADED) Maps3DCompat.capture(level, mapId, data);
             if (force) data.tickCarriedBy(player, stack/*? >=26.1 {*/.create(), null/*?}*/);
             data.tickCarriedBy(player, atlas/*? >=26.1 {*/, null/*?}*/);
             ModUtil.sendVanillaMapPacket(mapId, data, player, force);

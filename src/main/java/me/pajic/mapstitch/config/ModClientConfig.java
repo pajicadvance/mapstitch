@@ -52,6 +52,10 @@ public class ModClientConfig extends Config {
         public ValidatedBoolean detailed = new ValidatedBoolean();
         public ValidatedBoolean heightShading = new ValidatedBoolean();
         public ValidatedBoolean daylightCycle = new ValidatedBoolean();
+        public ValidatedBoolean worldMap = new ValidatedBoolean();
+        public ValidatedBoolean minimap = new ValidatedBoolean();
+        public ValidatedBoolean heldMaps = new ValidatedBoolean();
+        public ValidatedBoolean itemFrames = new ValidatedBoolean();
     }
 
     public static class MinimapInfo extends ConfigSection {

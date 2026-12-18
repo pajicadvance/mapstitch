@@ -83,14 +83,15 @@ public class Util1_21_1 implements MultiVersionUtil {
     public void renderMap(Minecraft mc, GuiGraphicsExtractor graphics, MapId id, MapItemSavedData data, @Nullable WorldMapScreen.GridPos gp, boolean minimap) {
         if (!minimap) data.getDecorations().forEach(decor -> WorldMapScreen.prepareDecoration(decor, gp));
         ModClientUtil.renderingMinimap = minimap;
-        DetailTextures.override = DetailTextures.get(mc, id, data);
-        DetailTextures.gui = true;
+        DetailTextures.Location location = minimap ? DetailTextures.Location.MINIMAP : DetailTextures.Location.WORLD_MAP;
+        DetailTextures.override = DetailTextures.get(mc, id, data, location);
+        DetailTextures.location = location;
         try {
             mc.gameRenderer.getMapRenderer().render(graphics.pose(), graphics.bufferSource(), id, data, true, 15728880);
         } finally {
             ModClientUtil.renderingMinimap = false;
             DetailTextures.override = null;
-            DetailTextures.gui = false;
+            DetailTextures.location = DetailTextures.Location.HAND;
         }
     }
 

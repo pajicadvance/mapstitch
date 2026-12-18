@@ -75,11 +75,11 @@ public class Util26_2 implements MultiVersionUtil {
     @Override
     public void renderMap(Minecraft mc, GuiGraphicsExtractor graphics, MapId id, MapItemSavedData data, @Nullable WorldMapScreen.GridPos gridPos, boolean minimap) {
         MapRenderState state = new MapRenderState();
-        DetailTextures.gui = true;
+        DetailTextures.location = minimap ? DetailTextures.Location.MINIMAP : DetailTextures.Location.WORLD_MAP;
         try {
             mc.getMapRenderer().extractRenderState(id, data, state);
         } finally {
-            DetailTextures.gui = false;
+            DetailTextures.location = DetailTextures.Location.HAND;
         }
         if (minimap) state.decorations.clear();
         else if (gridPos != null) state.decorations.forEach(decor -> WorldMapScreen.prepareDecoration(decor, gridPos));

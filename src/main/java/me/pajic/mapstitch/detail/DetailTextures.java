@@ -46,20 +46,16 @@ public class DetailTextures {
     private static final Long2ObjectMap<Entry> ENTRIES = new Long2ObjectOpenHashMap<>();
     private static final int[] PIXELS = new int[MapDetail.PIXELS];
     public static @Nullable Identifier override;
-    public static boolean gui;
+    public static Location location = Location.HAND;
     private static @Nullable Object connection;
     private static long budgetStart;
     private static long budgetUsed;
     private static long useCounter;
 
     @Nullable
-    public static Identifier get(Minecraft mc, MapId id, MapItemSavedData data) {
-        return get(mc, id, data, false);
-    }
-
-    @Nullable
-    public static Identifier get(Minecraft mc, MapId id, MapItemSavedData data, boolean world) {
-        if (!MapStitchClient.CONFIG.rendering.detailed.get()) return null;
+    public static Identifier get(Minecraft mc, MapId id, MapItemSavedData data, Location location) {
+        if (!MapStitchClient.CONFIG.rendering.detailed.get() || !location.enabled()) return null;
+        boolean world = location.world;
         syncConnection(mc);
         MapDetail detail = ClientMapDetails.get(id.id());
         if (detail == null) return null;
@@ -354,6 +350,30 @@ public class DetailTextures {
         private Entry(Identifier location, MapTexture texture) {
             this.location = location;
             this.texture = texture;
+        }
+    }
+
+    public enum Location {
+        WORLD_MAP(false),
+        MINIMAP(false),
+        HAND(true),
+        ITEM_FRAME(true),
+        NONE(false);
+
+        private final boolean world;
+
+        Location(boolean world) {
+            this.world = world;
+        }
+
+        private boolean enabled() {
+            return switch (this) {
+                case WORLD_MAP -> MapStitchClient.CONFIG.rendering.worldMap.get();
+                case MINIMAP -> MapStitchClient.CONFIG.rendering.minimap.get();
+                case HAND -> MapStitchClient.CONFIG.rendering.heldMaps.get();
+                case ITEM_FRAME -> MapStitchClient.CONFIG.rendering.itemFrames.get();
+                case NONE -> false;
+            };
         }
     }
 

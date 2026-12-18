@@ -33,6 +33,7 @@ import java.util.Set;
 import net.minecraft.tags.ItemTags;
 
 //? >=26.1 {
+import me.pajic.mapstitch.detail.DetailTextures;
 import net.minecraft.client.renderer.state.MapRenderState;
 import net.minecraft.world.item.ItemStackTemplate;
 import me.pajic.mapstitch.extension.MapDecorationRenderStateExtension;
@@ -101,7 +102,13 @@ public class ModClientUtil {
     public static List<MapRenderState.MapDecorationRenderState> extractDecors(MapItemSavedData data, MapId id, Minecraft mc) {
         //? >=26.1 {
         MapRenderState state = new MapRenderState();
-        mc.getMapRenderer().extractRenderState(id, data, state);
+        DetailTextures.Location location = DetailTextures.location;
+        DetailTextures.location = DetailTextures.Location.NONE;
+        try {
+            mc.getMapRenderer().extractRenderState(id, data, state);
+        } finally {
+            DetailTextures.location = location;
+        }
         return new ArrayList<>(state.decorations.stream()
                 .filter(decor ->
                         !DECORS_REQUIRING_COMPASS.contains(

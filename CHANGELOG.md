@@ -1,1 +1,4 @@
-- Added Serene Seasons compatibility: Detailed maps now update their block and foliage colors on season change.
+- Added options for toggling detailed map rendering in the world map, minimap, held maps, and item frames each, all enabled by default.
+- Added EMI support for showing the atlas recipe and the atlas pin bulk-dye recipes.
+- Fixed incompatibility with 3D map mods.
+- Updated Russian translation.

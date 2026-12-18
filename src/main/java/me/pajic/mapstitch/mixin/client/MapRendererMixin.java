@@ -41,7 +41,7 @@ public class MapRendererMixin {
 			at = @At("TAIL")
 	)
 	private void useDetailTexture(MapId mapId, MapItemSavedData mapData, MapRenderState mapRenderState, CallbackInfo ci) {
-		Identifier detail = DetailTextures.get(Minecraft.getInstance(), mapId, mapData, !DetailTextures.gui);
+		Identifier detail = DetailTextures.get(Minecraft.getInstance(), mapId, mapData, DetailTextures.location);
 		if (detail != null) mapRenderState.texture = detail;
 	}
 
