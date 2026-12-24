@@ -25,7 +25,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-@Mixin(MapRenderer.class)
+@Mixin(value = MapRenderer.class, priority = 1100)
 public class MapRendererMixin {
 
 	@Inject(

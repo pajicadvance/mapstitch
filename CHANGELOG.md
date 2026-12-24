@@ -1,4 +1,2 @@
-- Added options for toggling detailed map rendering in the world map, minimap, held maps, and item frames each, all enabled by default.
-- Added EMI support for showing the atlas recipe and the atlas pin bulk-dye recipes.
-- Fixed incompatibility with 3D map mods.
-- Updated Russian translation.
+- Fixed a bug that could cause maps using detailed rendering to show up as a 4x4 texture when ImmediatelyFast is installed.
+- Loosened the version requirement for JEI and EMI so that mods like TMRV can be used alongside MapStitch.
